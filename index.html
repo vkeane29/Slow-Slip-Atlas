@@ -225,14 +225,14 @@ function tsPlot(el, J) {   // three linked panels: physics model, Savitzky-Golay
     const xa = j ? 'x' + (j + 1) : 'x', ya = j ? 'y' + (j + 1) : 'y';
     tr.push({ x:J.data.t, y:J.data.y, xaxis:xa, yaxis:ya, mode:'markers', marker:{ size:2.5, color:'#a6a6a6' }, hoverinfo:'skip' });
     if (s.ts.input) tr.push({ x:s.ts.input.t, y:s.ts.input.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:'#000', width:1 }, hoverinfo:'skip' });
-    s.ts.fc.forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(f.days / 100), width:1.3 }, opacity:.9,
+    s.ts.fc.forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(1 - f.days / 100), width:1.3 }, opacity:.9,
       hovertemplate:`forecast started ${f.days} days before<extra></extra>` }));
-    (s.ts.stub || []).forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(f.days / 100), width:3 }, hoverinfo:'skip' }));
+    (s.ts.stub || []).forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(1 - f.days / 100), width:3 }, hoverinfo:'skip' }));
     shapes.push({ type:'line', xref:xa, yref:ya + ' domain', x0:J.T, x1:J.T, y0:0, y1:1, line:{ color:'#1d2bd8', dash:'dot', width:1.5 } },
                 { type:'line', xref:xa, yref:ya + ' domain', x0:J.t0, x1:J.t0, y0:0, y1:1, line:{ color:'#666', dash:'dash', width:1 } });
     ann.push({ text:`<b>${s.label}</b>`, xref:xa + ' domain', yref:ya + ' domain', x:.5, y:1.08, showarrow:false, font:{ size:12 } });
   });
-  tr.push({ x:[J.T], y:[J.ylim[0]], mode:'markers', marker:{ size:.1, color:[0], cmin:0, cmax:100, colorscale:'Viridis', showscale:true,
+  tr.push({ x:[J.T], y:[J.ylim[0]], mode:'markers', marker:{ size:.1, color:[0], cmin:0, cmax:100, colorscale:'Viridis', reversescale:true, showscale:true,
     colorbar:{ title:{ text:'days before<br>transition', side:'right', font:{ size:10 } }, thickness:10, len:.9, tickfont:{ size:9 } } }, hoverinfo:'skip', showlegend:false });
   const L = { grid:{ rows:1, columns:3, pattern:'independent' }, showlegend:false, margin:{ l:45, r:10, t:28, b:38 }, shapes, annotations:ann, paper_bgcolor:'#fff', plot_bgcolor:'#fff' };
   [1, 2, 3].forEach(k => { const x = k > 1 ? 'xaxis' + k : 'xaxis', y = k > 1 ? 'yaxis' + k : 'yaxis';
@@ -272,7 +272,7 @@ async function render() {
     J.series.forEach((s, j) => {
       const tr = [{ type:'scatter3d', mode:'lines', x:s.hist[0], y:s.hist[1], z:s.hist[2], line:{ color:'#c4c4c4', width:1.5 }, hoverinfo:'skip' },
                   { type:'scatter3d', mode:'lines', x:s.last[0], y:s.last[1], z:s.last[2], line:{ color:'#000', width:3 }, hoverinfo:'skip' }];
-      s.fc.forEach(f => tr.push({ type:'scatter3d', mode:'lines', x:f.xyz[0], y:f.xyz[1], z:f.xyz[2], line:{ color:vir(f.days / 100), width:3 },
+      s.fc.forEach(f => tr.push({ type:'scatter3d', mode:'lines', x:f.xyz[0], y:f.xyz[1], z:f.xyz[2], line:{ color:vir(1 - f.days / 100), width:3 },
         hovertemplate:`${f.days} days before<extra></extra>` }));
       Plotly.newPlot(`rp${n}_${j}`, tr, LAYOUT(s.label), CFG);
     });
