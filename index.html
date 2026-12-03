@@ -6,13 +6,18 @@
 <title>Slow slip stations: physics fits and phase spaces</title>
 <style>
   :root { --bg:#0b0f17; --panel:#ffffff; --ink:#1b1f27; --muted:#5d6675; --line:#e3e6eb;
-          --shallow:#e8590c; --deep:#1c7ed6; --other:#8a94a3; --sel:#ffd43b; }
+          --shallow:#e8590c; --deep:#1c7ed6; --shallow-weak:#f5a876; --deep-weak:#7db6ea; --sel:#ffd43b; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
   #globe { position:fixed; inset:0; }
   header { position:fixed; top:16px; left:16px; width:390px; max-height:calc(100% - 32px); overflow-y:auto; background:rgba(255,255,255,.96);
            border-radius:10px; padding:14px 16px; box-shadow:0 4px 18px rgba(0,0,0,.25); z-index:2; }
-  header h1 { font-size:17px; margin:0 0 6px; }
+  header h1 { font-size:17px; margin:0 0 6px; padding-right:40px; }
+  #fold { position:absolute; top:10px; right:10px; width:32px; height:32px; border:1px solid var(--line); background:#f7f8fa; border-radius:8px; cursor:pointer;
+          font-size:15px; line-height:1; color:var(--ink); }
+  header.collapsed { width:auto; max-width:calc(100% - 32px); padding:10px 14px; }
+  header.collapsed h1 { margin:0; font-size:15px; }
+  header.collapsed > *:not(h1):not(#fold) { display:none; }
   header p { font-size:12.5px; line-height:1.45; margin:0 0 8px; color:var(--muted); }
   .legend { display:flex; gap:12px; font-size:12px; margin:6px 0 10px; flex-wrap:wrap; }
   .tri { display:inline-block; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; margin-right:5px; vertical-align:0; }
@@ -59,21 +64,42 @@
   .row3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   .ps { height:300px; border:1px solid var(--line); border-radius:6px; }
   .ttl { font-size:14px; font-weight:600; margin:14px 0 4px; }
+  .tsplot { height:330px; border:1px solid var(--line); border-radius:6px; }
+  #tour { position:fixed; inset:0; background:rgba(5,8,14,.55); z-index:5; display:none; }
+  #tour.on { display:block; }
+  .tour-hi { position:relative; z-index:6 !important; outline:3px solid var(--sel); outline-offset:3px; }
+  #card { position:fixed; z-index:7; width:min(420px,calc(100% - 32px)); background:#fff; border-radius:12px; padding:18px 20px 14px; box-shadow:0 10px 40px rgba(0,0,0,.45); display:none; }
+  #card.on { display:block; }
+  #card h3 { margin:0 0 8px; font-size:17px; }
+  #card p { margin:0 0 10px; font-size:13.5px; line-height:1.55; color:#30363f; }
+  #card .foot { display:flex; justify-content:space-between; align-items:center; margin-top:6px; }
+  #card .dots span { display:inline-block; width:7px; height:7px; border-radius:50%; background:#d6dae0; margin-right:5px; }
+  #card .dots span.on { background:var(--ink); }
+  #card button { border:1px solid var(--line); background:#f7f8fa; border-radius:6px; padding:6px 12px; font-size:13px; cursor:pointer; margin-left:6px; }
+  #card button.go { background:var(--ink); color:#fff; border-color:var(--ink); }
+  #help { position:fixed; right:18px; bottom:18px; z-index:4; width:40px; height:40px; border-radius:50%; border:0; background:#fff; color:var(--ink);
+          font:700 19px system-ui,sans-serif; box-shadow:0 3px 12px rgba(0,0,0,.4); cursor:pointer; }
   @media (max-width:800px){ header{width:calc(100% - 32px);} .row3{grid-template-columns:1fr;} }
 </style>
 </head>
 <body class="wide">
 <div id="globe"></div>
-<header>
+<header id="hdr">
+  <button id="fold" aria-label="Collapse the station list" title="Collapse / expand">▴</button>
   <h1>Slow slip: physics fits and phase spaces</h1>
-  <p>Pins mark the study regions; red lines are plate boundaries. Click a region (on the globe or below) to zoom in and list its numbered stations, then pick a station to see its physics fit, phase spaces and rolling forecasts.</p>
+  <p>Pins mark the study regions; red lines are plate boundaries, where one plate dives under another. Click a region (on the globe or below) to zoom in and list its numbered stations, then pick a station to see its physics fit, phase spaces and rolling forecasts.</p>
   <div class="legend">
     <span><span class="tri" style="border-bottom:10px solid var(--shallow)"></span>shallow slow slip</span>
     <span><span class="tri" style="border-bottom:10px solid var(--deep)"></span>deep slow slip</span>
-    <span><span class="tri" style="border-bottom:10px solid var(--other)"></span>not classified</span>
+    <span><span class="tri" style="border-bottom:10px solid var(--shallow-weak)"></span>shallow, weaker example</span>
+    <span><span class="tri" style="border-bottom:10px solid var(--deep-weak)"></span>deep, weaker example</span>
   </div>
   <div class="regions" id="regions"></div>
 </header>
+<div id="tour"></div>
+<div id="card" role="dialog" aria-live="polite"><h3 id="tt"></h3><div id="tx"></div>
+  <div class="foot"><div class="dots" id="td"></div><div><button id="tskip">Skip</button><button id="tback">Back</button><button class="go" id="tnext">Next</button></div></div></div>
+<button id="help" title="Show the tour again" aria-label="Show the tour">?</button>
 <aside id="panel" aria-live="polite">
   <button id="close" aria-label="Close">×</button>
   <h2 id="title"></h2>
@@ -85,14 +111,14 @@
 <script src="https://unpkg.com/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
-const COL = { shallow:'#e8590c', deep:'#1c7ed6', other:'#8a94a3' };
-const RGBA = { shallow:'rgba(232,89,12,0.55)', deep:'rgba(28,126,214,0.55)', other:'rgba(138,148,163,0.6)' };
+const COL = { shallow:'#e8590c', deep:'#1c7ed6', 'shallow-weak':'#f5a876', 'deep-weak':'#7db6ea' };
+const CLS = { shallow:'shallow', deep:'deep', 'shallow-weak':'shallow (weaker)', 'deep-weak':'deep (weaker)' };
 const TRENCH = { nz:'Hikurangi Trough', boso:'Sagami Trough', bungo:'Nankai Trough', cascadia:'Cascadia Subduction Zone',
   cook_inlet:'Alaska-Aleutian Trench', shumagin:'Alaska-Aleutian Trench', guerrero:'Middle America Trench', oaxaca:'Middle America Trench',
-  nicoya:'Middle America Trench', ecuador:'Colombia-Ecuador Trench' };
+  nicoya:'Middle America Trench', ecuador:'Colombia-Ecuador Trench', yaeyama:'Ryukyu Trench' };
 const TRENCH_LABELS = [ { t:'Hikurangi Trough', lat:-40.6, lng:178.9 }, { t:'Sagami Trough', lat:34.3, lng:140.7 }, { t:'Nankai Trough', lat:32.2, lng:134.2 },
   { t:'Cascadia Subduction Zone', lat:45.5, lng:-126.3 }, { t:'Alaska-Aleutian Trench', lat:54.6, lng:-153.5 },
-  { t:'Middle America Trench', lat:14.6, lng:-99.0 }, { t:'Middle America Trench', lat:8.9, lng:-87.0 }, { t:'Colombia-Ecuador Trench', lat:-0.4, lng:-81.6 } ];
+  { t:'Middle America Trench', lat:14.6, lng:-99.0 }, { t:'Middle America Trench', lat:8.9, lng:-87.0 }, { t:'Colombia-Ecuador Trench', lat:-0.4, lng:-81.6 }, { t:'Ryukyu Trench', lat:23.2, lng:125.0 } ];
 const CAP = {
   fit: 'Top: detrended GPS displacement (gray) and the two-mode physics model, refitted in each segment (blue). Red dashed: transitions picked from the GPS alone. Bottom: weight φ of the deeper (black) mode (yellow).',
   phase: 'Delay embedding (3 dimensions, lag at the first minimum of the average mutual information), rotated by PCA. Drag to rotate, scroll to zoom. The starting view is PC2 vs PC3. Uses the whole record. Color indicates time evolution from purple to yellow.',
@@ -163,7 +189,7 @@ function openRegion(id, show, fly = true) {
   const lat = g.sts.reduce((a, p) => a + p.lat, 0) / g.sts.length, lng = g.sts.reduce((a, p) => a + p.lon, 0) / g.sts.length;
   const span = Math.max(...g.sts.map(p => Math.max(Math.abs(p.lat - lat), Math.abs(p.lon - lng))));
   const pov = { lat, lng, altitude:Math.max(0.09, Math.min(0.35, span * 0.12)) };
-  setWide(false); flyTo(pov, 1200);
+  setWide(false); flyTo(pov, 1200); if (innerWidth < 700) setFold(true);
   document.getElementById('reg-' + id).scrollIntoView({ block:'nearest', behavior:'smooth' });
 }
 function openStation(d) {
@@ -172,7 +198,7 @@ function openStation(d) {
   document.querySelectorAll('.list button').forEach(b => b.classList.toggle('on', b.dataset.key === d.key));
   flyTo({ lat:d.lat, lng:d.lon, altitude:Math.min(globe.pointOfView().altitude, 0.25) }, 1000);
   current = { st:d, rec:d.records[0] };
-  document.getElementById('title').innerHTML = `${d.num}. ${d.station}<span class="tag" style="background:${COL[d.depth_class]}">${d.depth_class}</span>`;
+  document.getElementById('title').innerHTML = `${d.num}. ${d.station}<span class="tag" style="background:${COL[d.depth_class]}">${CLS[d.depth_class]}</span>`;
   document.getElementById('meta').textContent = `${d.region_name} · ${TRENCH[d.region] || ''} · slow slip depth ${d.depth} · ${d.lat.toFixed(2)}°, ${d.lon.toFixed(2)}°`;
   const rb = document.getElementById('records'); rb.innerHTML = '';
   if (d.records.length > 1) d.records.forEach(r => { const b = document.createElement('button');
@@ -186,6 +212,27 @@ const SCENE = { xaxis:AX('PC1'), yaxis:AX('PC2'), zaxis:AX('PC3'), camera:{ eye:
 const LAYOUT = t => ({ title:{ text:t, font:{ size:13 } }, margin:{ l:0, r:0, t:30, b:0 }, scene:JSON.parse(JSON.stringify(SCENE)), showlegend:false, paper_bgcolor:'#fff' });
 const CFG = { displaylogo:false, responsive:true, modeBarButtonsToRemove:['toImage'] };
 
+function tsPlot(el, J) {   // three linked panels: physics model, Savitzky-Golay, raw
+  const tr = [], shapes = [], ann = [];
+  J.series.forEach((s, j) => {
+    const xa = j ? 'x' + (j + 1) : 'x', ya = j ? 'y' + (j + 1) : 'y';
+    tr.push({ x:J.data.t, y:J.data.y, xaxis:xa, yaxis:ya, mode:'markers', marker:{ size:2.5, color:'#a6a6a6' }, hoverinfo:'skip' });
+    if (s.ts.input) tr.push({ x:s.ts.input.t, y:s.ts.input.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:'#000', width:1 }, hoverinfo:'skip' });
+    s.ts.fc.forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(f.days / 100), width:1.3 }, opacity:.9,
+      hovertemplate:`forecast started ${f.days} days before<extra></extra>` }));
+    (s.ts.stub || []).forEach(f => tr.push({ x:f.t, y:f.y, xaxis:xa, yaxis:ya, mode:'lines', line:{ color:vir(f.days / 100), width:3 }, hoverinfo:'skip' }));
+    shapes.push({ type:'line', xref:xa, yref:ya + ' domain', x0:J.T, x1:J.T, y0:0, y1:1, line:{ color:'#1d2bd8', dash:'dot', width:1.5 } },
+                { type:'line', xref:xa, yref:ya + ' domain', x0:J.t0, x1:J.t0, y0:0, y1:1, line:{ color:'#666', dash:'dash', width:1 } });
+    ann.push({ text:`<b>${s.label}</b>`, xref:xa + ' domain', yref:ya + ' domain', x:.5, y:1.08, showarrow:false, font:{ size:12 } });
+  });
+  tr.push({ x:[J.T], y:[J.ylim[0]], mode:'markers', marker:{ size:.1, color:[0], cmin:0, cmax:100, colorscale:'Viridis', showscale:true,
+    colorbar:{ title:{ text:'days before<br>transition', side:'right', font:{ size:10 } }, thickness:10, len:.9, tickfont:{ size:9 } } }, hoverinfo:'skip', showlegend:false });
+  const L = { grid:{ rows:1, columns:3, pattern:'independent' }, showlegend:false, margin:{ l:45, r:10, t:28, b:38 }, shapes, annotations:ann, paper_bgcolor:'#fff', plot_bgcolor:'#fff' };
+  [1, 2, 3].forEach(k => { const x = k > 1 ? 'xaxis' + k : 'xaxis', y = k > 1 ? 'yaxis' + k : 'yaxis';
+    L[x] = { range:[J.T - 1.5, J.T + 1.0], title:{ text:'year', font:{ size:10 } }, tickfont:{ size:9 }, gridcolor:'#eee', zeroline:false, ...(k > 1 ? { matches:'x' } : {}) };
+    L[y] = { range:J.ylim, tickfont:{ size:9 }, gridcolor:'#eee', zeroline:false, ...(k > 1 ? { matches:'y' } : { title:{ text:'mm', font:{ size:10 } } }) }; });
+  Plotly.newPlot(el, tr, L, CFG);
+}
 function ydate(y) {   // decimal year -> calendar date
   const yr = Math.floor(y), start = Date.UTC(yr, 0, 1), len = Date.UTC(yr + 1, 0, 1) - start;
   return new Date(start + (y - yr) * len).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric', timeZone:'UTC' });
@@ -212,8 +259,9 @@ async function render() {
     try { const q = await fetch(`data/rolling/${id}.json`); if (q.ok) J = await q.json(); } catch (e) {}
     if (!J) { box.innerHTML = `<img loading="lazy" src="img/rolling/${id}.png" alt="Rolling forecast">`; return; }   // older figure (no rotatable view yet)
     box.previousElementSibling.textContent = `Slow slip transition forecast ${n + 1} (${ydate(J.T)})`;
-    box.innerHTML = `<img loading="lazy" src="${J.img}" alt="Rolling forecast">
+    box.innerHTML = `<div class="tsplot" id="ts${n}"></div><div class="cap" style="margin:2px 0 0">Drag to zoom into a box, double-click to reset; the three panels zoom together. <a href="${J.img}" target="_blank">Static image</a></div>
       <div class="row3" style="margin-top:8px"><div class="ps" id="rp${n}_0"></div><div class="ps" id="rp${n}_1"></div><div class="ps" id="rp${n}_2"></div></div>`;
+    tsPlot(`ts${n}`, J);
     J.series.forEach((s, j) => {
       const tr = [{ type:'scatter3d', mode:'lines', x:s.hist[0], y:s.hist[1], z:s.hist[2], line:{ color:'#c4c4c4', width:1.5 }, hoverinfo:'skip' },
                   { type:'scatter3d', mode:'lines', x:s.last[0], y:s.last[1], z:s.last[2], line:{ color:'#000', width:3 }, hoverinfo:'skip' }];
@@ -224,6 +272,47 @@ async function render() {
   });
 }
 document.getElementById('close').onclick = () => panel.classList.remove('open');
+// ---- collapsible station list (phones)
+const hdr = document.getElementById('hdr'), fold = document.getElementById('fold');
+function setFold(c) { hdr.classList.toggle('collapsed', c); fold.textContent = c ? '▾' : '▴'; fold.setAttribute('aria-label', c ? 'Expand the station list' : 'Collapse the station list'); }
+fold.onclick = () => setFold(!hdr.classList.contains('collapsed'));
+if (innerWidth < 700) setFold(true);
+// ---- first-visit tour for non-experts
+const TOUR = [
+  { t:'Welcome', x:`<p>Where one tectonic plate dives beneath another, the fault between them sometimes slips <b>slowly</b>, over weeks to months, instead of in an earthquake. These <b>slow slip events</b> cannot be felt, but GPS stations record the ground moving a few millimeters.</p>
+     <p>This site shows how a physics model of slow slip fits GPS records around the Pacific, and how well the next event can be forecast.</p>` },
+  { t:'1. Pick a region', el:'header', x:`<p>Each <b>pin</b> on the globe is a study region; red lines are plate boundaries. Click a pin, or a name in this list, to zoom in.</p>
+     <p><b style="color:#e8590c">Orange</b>: slow slip is shallow, and small earthquakes become more common during it. <b style="color:#1c7ed6">Blue</b>: slow slip is deep, and earthquakes do not respond. Lighter colors are weaker examples.</p>` },
+  { t:'2. Pick a station', el:'header', x:`<p>Zoomed in, each <b>numbered triangle</b> is a GPS station, with the same numbers as the list. Click a triangle or a name: both turn <b style="background:#ffd43b;padding:0 3px">yellow</b> and the station's results open on the right.</p>` },
+  { t:'3. Physics fit', x:`<p><b>Gray dots</b>: how far the station moved over the years, after removing the steady plate motion. Each sharp drop is a slow slip event.</p>
+     <p><b style="color:#1d2bd8">Blue line</b>: the physics model. <b style="color:#d62728">Red dashed lines</b>: where a new slow slip cycle starts, found from the GPS alone. The <b style="color:#d09000">yellow</b> panel below shows which of the model's two modes is in control.</p>` },
+  { t:'4. Phase spaces', x:`<p>The same motion drawn as a 3D shape instead of a line over time. A cycle that repeats traces a loop; a cleaner loop means a more regular cycle.</p>
+     <p>The three views compare the physics model with smoothed and raw GPS data. Drag to rotate them.</p>` },
+  { t:'5. Forecasts', x:`<p>Here we pretend to stand on a date before a slow slip event and forecast the next year using only the data available then. Each colored line is a forecast made on a different day, up to 100 days before the event (blue dotted line).</p>
+     <p>Zoom into any panel; all three move together so you can compare them.</p>` },
+  { t:'That\'s it', x:`<p>The <b>▴</b> button folds the list away (handy on a phone): fold it, move around the globe, tap a station, then close its results with <b>×</b>.</p><p>Reopen this tour any time with the <b>?</b> button in the bottom right.</p>` } ];
+let ti = 0;
+function tourShow(i) {
+  ti = i; const st = TOUR[i]; document.querySelectorAll('.tour-hi').forEach(e => e.classList.remove('tour-hi'));
+  document.getElementById('tt').textContent = st.t; document.getElementById('tx').innerHTML = st.x;
+  document.getElementById('td').innerHTML = TOUR.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('');
+  document.getElementById('tback').style.visibility = i ? 'visible' : 'hidden';
+  document.getElementById('tnext').textContent = i === TOUR.length - 1 ? 'Start exploring' : 'Next';
+  const c = document.getElementById('card');
+  if (st.el) { setFold(false); const e = document.querySelector(st.el); e.classList.add('tour-hi'); const r = e.getBoundingClientRect();
+    c.style.left = Math.min(r.right + 24, innerWidth - c.offsetWidth - 16) + 'px'; c.style.top = Math.max(16, r.top + 20) + 'px'; c.style.transform = 'none'; }
+  else { c.style.left = '50%'; c.style.top = '50%'; c.style.transform = 'translate(-50%,-50%)'; }
+}
+function tourOpen() { document.getElementById('tour').classList.add('on'); document.getElementById('card').classList.add('on'); tourShow(0); }
+function tourClose() { document.getElementById('tour').classList.remove('on'); document.getElementById('card').classList.remove('on');
+  document.querySelectorAll('.tour-hi').forEach(e => e.classList.remove('tour-hi')); try { localStorage.setItem('sseTourSeen', '1'); } catch (e) {} }
+document.getElementById('tnext').onclick = () => ti < TOUR.length - 1 ? tourShow(ti + 1) : tourClose();
+document.getElementById('tback').onclick = () => ti > 0 && tourShow(ti - 1);
+document.getElementById('tskip').onclick = tourClose;
+document.getElementById('tour').onclick = tourClose;
+document.getElementById('help').onclick = tourOpen;
+let seen = false; try { seen = localStorage.getItem('sseTourSeen') === '1'; } catch (e) {}
+if (!seen) setTimeout(tourOpen, 900);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') panel.classList.remove('open'); });
 </script>
 </body>
