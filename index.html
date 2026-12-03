@@ -264,7 +264,7 @@ async function render() {
     try { const q = await fetch(`data/rolling/${id}.json`); if (q.ok) J = await q.json(); } catch (e) {}
     if (!J) { box.innerHTML = `<img loading="lazy" src="img/rolling/${id}.png" alt="Rolling forecast">`; return; }   // older figure (no rotatable view yet)
     box.previousElementSibling.textContent = `Slow slip transition forecast ${n + 1} (${ydate(J.T)})`;
-    box.innerHTML = `<div class="tsplot" id="ts${n}"></div><div class="cap" style="margin:2px 0 0">Drag to zoom into a box, double-click to reset; the three panels zoom together. <a href="${J.img}" target="_blank">Static image</a></div>
+    box.innerHTML = `<div class="tsplot" id="ts${n}"></div><div class="cap" style="margin:2px 0 0">Drag to zoom into a box, double-click to reset, pan to see the whole record; the three panels zoom together. <a href="${J.img}" target="_blank">Static image</a></div>
       <div class="row3" style="margin-top:8px"><div class="ps" id="rp${n}_0"></div><div class="ps" id="rp${n}_1"></div><div class="ps" id="rp${n}_2"></div></div>`;
     tsPlot(`ts${n}`, J);
     J.series.forEach((s, j) => {
