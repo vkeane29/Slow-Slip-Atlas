@@ -1434,5 +1434,65 @@
 "yaeyama_J751S_T2025.80",
 "yaeyama_J751S_T2026.24"
 ]
+},
+{
+"id": "nz_south_DNVKE",
+"region": "nz_south",
+"region_name": "Kapiti / Manawatu, New Zealand",
+"depth_class": "deep",
+"depth": "~25-50 km",
+"station": "DNVKE",
+"record": "",
+"lat": -40.2989,
+"lon": 176.1667,
+"r2": 0.71,
+"n_trans": 5,
+"years": "2002.8-2026.9",
+"fit": "img/fit/nz_south_DNVKE.png",
+"phase": "data/phase/nz_south_DNVKE.json",
+"rolling": [
+"nz_south_DNVKE_T2019.74",
+"nz_south_DNVKE_T2022.81"
+]
+},
+{
+"id": "nz_south_KAPTE",
+"region": "nz_south",
+"region_name": "Kapiti / Manawatu, New Zealand",
+"depth_class": "deep",
+"depth": "~25-50 km",
+"station": "KAPTE",
+"record": "",
+"lat": -40.8609,
+"lon": 174.9098,
+"r2": 0.84,
+"n_trans": 4,
+"years": "2004.4-2026.9",
+"fit": "img/fit/nz_south_KAPTE.png",
+"phase": "data/phase/nz_south_KAPTE.json",
+"rolling": [
+"nz_south_KAPTE_T2016.58",
+"nz_south_KAPTE_T2022.97"
+]
+},
+{
+"id": "nz_south_TAKPE",
+"region": "nz_south",
+"region_name": "Kapiti / Manawatu, New Zealand",
+"depth_class": "deep",
+"depth": "~25-50 km",
+"station": "TAKPE",
+"record": "",
+"lat": -40.0616,
+"lon": 175.9629,
+"r2": 0.85,
+"n_trans": 4,
+"years": "2004.1-2026.9",
+"fit": "img/fit/nz_south_TAKPE.png",
+"phase": "data/phase/nz_south_TAKPE.json",
+"rolling": [
+"nz_south_TAKPE_T2014.12",
+"nz_south_TAKPE_T2022.75"
+]
 }
 ]
