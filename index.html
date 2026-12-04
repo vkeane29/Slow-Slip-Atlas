@@ -28,6 +28,12 @@
   .region.open > button { background:var(--ink); color:#fff; border-color:var(--ink); }
   .list { display:none; margin:4px 0 6px 10px; border-left:2px solid var(--line); padding-left:8px; }
   .region.open .list { display:block; }
+  .country > button { width:100%; text-align:left; font-size:13px; font-weight:600; border:1px solid var(--line); background:#fff; border-radius:7px; padding:7px 9px; cursor:pointer;
+           display:flex; justify-content:space-between; align-items:center; }
+  .country > button:hover { background:#eef1f5; }
+  .country.open > button { border-color:#8a94a3; }
+  .clist { display:none; margin:4px 0 4px 10px; flex-direction:column; gap:4px; }
+  .country.open .clist { display:flex; }
   .list button { display:flex; gap:8px; align-items:center; width:100%; text-align:left; border:0; background:none; padding:4px 6px; font-size:12.5px; cursor:pointer; border-radius:5px; }
   .list button:hover { background:#f1f3f6; }
   .list button.on { background:#ffd43b; font-weight:600; }
@@ -117,13 +123,12 @@
 <header id="hdr">
   <button id="fold" aria-label="Collapse the station list" title="Collapse / expand">▴</button>
   <h1>Slow Slip Atlas</h1>
-  <p>Pins mark the study regions; red lines are plate boundaries, where one plate dives under another. Click a region (on the globe or below) to zoom in and list its numbered stations, then pick a station to see its physics fit, phase spaces and rolling forecasts.</p>
+  <p>Pins mark the study regions; red lines are plate boundaries, where one plate dives under another. Click a country, then a region (on the globe or below) to zoom in and list its numbered stations, then pick a station to see its physics fit, phase spaces and rolling forecasts.</p>
   <div class="legend">
     <span><span class="tri" style="border-bottom:10px solid var(--shallow)"></span>shallow slow slip</span>
     <span><span class="tri" style="border-bottom:10px solid var(--deep)"></span>deep slow slip</span>
     <span><span class="tri" style="border-bottom:10px solid var(--shallow-weak)"></span>shallow, weaker example</span>
     <span><span class="tri" style="border-bottom:10px solid var(--deep-weak)"></span>deep, weaker example</span>
-    <span><span class="tri" style="border-bottom:10px solid var(--uncl)"></span>depth not yet classified</span>
   </div>
   <div class="regions" id="regions"></div>
 </header>
@@ -143,6 +148,9 @@
 <script src="https://unpkg.com/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
+const COUNTRY = { nz:'New Zealand', nz_south:'New Zealand', boso:'Japan', bungo:'Japan', tokai:'Japan', yaeyama:'Japan',
+  cascadia:'United States / Canada', cook_inlet:'Alaska', shumagin:'Alaska', guerrero:'Mexico', oaxaca:'Mexico', nicoya:'Costa Rica',
+  ecuador:'Ecuador', peru_south:'Peru / Chile', sumatra:'Indonesia' };
 const COL = { shallow:'#e8590c', deep:'#1c7ed6', 'shallow-weak':'#f5a876', 'deep-weak':'#7db6ea', unclassified:'#a3acb8' };
 const CLS = { shallow:'shallow', deep:'deep', 'shallow-weak':'shallow (weaker)', 'deep-weak':'deep (weaker)', unclassified:'not yet classified' };
 const TRENCH = { nz:'Hikurangi Trough', nz_south:'Hikurangi Trough', boso:'Sagami Trough', bungo:'Nankai Trough', cascadia:'Cascadia Subduction Zone',
@@ -199,7 +207,16 @@ fetch('stations.json').then(r => r.json()).then(recs => {
   const rg = Object.entries(regions).map(([id, g]) => ({ id, isRegion:true, name:g.name, cls:g.cls, trench:TRENCH[id] || '', n:g.sts.length,
     lat:g.sts.reduce((a, p) => a + p.lat, 0) / g.sts.length, lon:g.sts.reduce((a, p) => a + p.lon, 0) / g.sts.length }));
   globe.htmlElementsData(all.concat(rg));
-  const box = document.getElementById('regions');
+  const box = document.getElementById('regions'), groups = {};
+  Object.keys(regions).forEach(id => { const c = COUNTRY[id] || regions[id].name; (groups[c] = groups[c] || []).push(id); });
+  const ORDER = ['New Zealand', 'Japan', 'Indonesia', 'Alaska', 'United States / Canada', 'Mexico', 'Costa Rica', 'Ecuador', 'Peru / Chile'];
+  Object.entries(groups).sort((x, y) => (ORDER.indexOf(x[0]) + 99) % 99 - (ORDER.indexOf(y[0]) + 99) % 99).forEach(([c, ids]) => {
+    const cw = document.createElement('div'); cw.className = 'country'; cw.dataset.country = c;
+    const n = ids.reduce((a, id) => a + regions[id].sts.length, 0);
+    cw.innerHTML = `<button><span>${c}</span><span>${n} ▾</span></button><div class="clist"></div>`;
+    cw.querySelector('button').onclick = () => cw.classList.toggle('open');
+    box.appendChild(cw);
+  });
   Object.entries(regions).forEach(([id, g]) => {
     const w = document.createElement('div'); w.className = 'region'; w.id = 'reg-' + id;
     w.innerHTML = `<button><span><span class="tri" style="border-bottom:10px solid ${COL[g.cls]}"></span>${g.name}</span><span>${g.sts.length} ▾</span></button><div class="list"></div>`;
@@ -207,7 +224,7 @@ fetch('stations.json').then(r => r.json()).then(recs => {
     const list = w.querySelector('.list');
     g.sts.forEach(d => { const b = document.createElement('button'); b.dataset.key = d.key;
       b.innerHTML = `<span class="num" style="background:${COL[d.depth_class]}">${d.num}</span>${d.station}`; b.onclick = () => openStation(d); list.appendChild(b); });
-    box.appendChild(w);
+    document.querySelector(`.country[data-country="${COUNTRY[id] || g.name}"] .clist`).appendChild(w);
   });
 });
 
@@ -216,6 +233,7 @@ function flyTo(pov, ms) {   // stop the spin, fly, then re-center (the spin can 
 }
 function openRegion(id, show, fly = true) {
   document.querySelectorAll('.region').forEach(r => r.classList.toggle('open', show && r.id === 'reg-' + id));
+  if (show) { const c = document.getElementById('reg-' + id).closest('.country'); document.querySelectorAll('.country').forEach(x => x.classList.toggle('open', x === c)); }
   if (!show || !fly) return;
   const g = regions[id]; globe.controls().autoRotate = false;
   const lat = g.sts.reduce((a, p) => a + p.lat, 0) / g.sts.length, lng = g.sts.reduce((a, p) => a + p.lon, 0) / g.sts.length;
