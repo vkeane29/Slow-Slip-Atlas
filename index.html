@@ -149,7 +149,7 @@
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
 const COUNTRY = { nz:'New Zealand', nz_south:'New Zealand', boso:'Japan', bungo:'Japan', tokai:'Japan', yaeyama:'Japan',
-  cascadia:'United States / Canada', cook_inlet:'Alaska', shumagin:'Alaska', guerrero:'Mexico', oaxaca:'Mexico', nicoya:'Costa Rica',
+  cascadia:'Cascadia', cook_inlet:'Alaska', shumagin:'Alaska', guerrero:'Mexico', oaxaca:'Mexico', nicoya:'Costa Rica',
   ecuador:'Ecuador', peru_south:'Peru / Chile', sumatra:'Indonesia' };
 const COL = { shallow:'#e8590c', deep:'#1c7ed6', 'shallow-weak':'#f5a876', 'deep-weak':'#7db6ea', unclassified:'#a3acb8' };
 const CLS = { shallow:'shallow', deep:'deep', 'shallow-weak':'shallow (weaker)', 'deep-weak':'deep (weaker)', unclassified:'not yet classified' };
@@ -209,7 +209,7 @@ fetch('stations.json').then(r => r.json()).then(recs => {
   globe.htmlElementsData(all.concat(rg));
   const box = document.getElementById('regions'), groups = {};
   Object.keys(regions).forEach(id => { const c = COUNTRY[id] || regions[id].name; (groups[c] = groups[c] || []).push(id); });
-  const ORDER = ['New Zealand', 'Japan', 'Indonesia', 'Alaska', 'United States / Canada', 'Mexico', 'Costa Rica', 'Ecuador', 'Peru / Chile'];
+  const ORDER = ['New Zealand', 'Japan', 'Indonesia', 'Alaska', 'Cascadia', 'Mexico', 'Costa Rica', 'Ecuador', 'Peru / Chile'];
   Object.entries(groups).sort((x, y) => (ORDER.indexOf(x[0]) + 99) % 99 - (ORDER.indexOf(y[0]) + 99) % 99).forEach(([c, ids]) => {
     const cw = document.createElement('div'); cw.className = 'country'; cw.dataset.country = c;
     const n = ids.reduce((a, id) => a + regions[id].sts.length, 0);
