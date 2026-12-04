@@ -83,13 +83,37 @@
   #card button.go { background:var(--ink); color:#fff; border-color:var(--ink); }
   #help { position:fixed; right:18px; bottom:18px; z-index:4; width:40px; height:40px; border-radius:50%; border:0; background:#fff; color:var(--ink);
           font:700 19px system-ui,sans-serif; box-shadow:0 3px 12px rgba(0,0,0,.4); cursor:pointer; }
-  #ver { position:fixed; top:8px; right:12px; z-index:1; font-size:10.5px; color:rgba(255,255,255,.55); pointer-events:none; }
+  #ver { position:fixed; top:8px; right:12px; z-index:1; font-size:10.5px; color:rgba(255,255,255,.55); display:flex; align-items:center; gap:6px; }
+  #info { width:16px; height:16px; border-radius:50%; border:1px solid rgba(255,255,255,.55); background:transparent; color:rgba(255,255,255,.75);
+          font:italic 600 10.5px Georgia, serif; line-height:14px; padding:0; cursor:pointer; }
+  #info:hover { background:rgba(255,255,255,.15); color:#fff; }
+  #infobox { display:none; position:fixed; top:30px; right:12px; z-index:6; width:300px; background:#fff; color:var(--ink); border-radius:10px;
+             padding:14px 16px 12px; box-shadow:0 8px 30px rgba(0,0,0,.35); font-size:12.5px; line-height:1.45; }
+  #infobox.open { display:block; }
+  #infobox h3 { margin:0 0 6px; font-size:13px; }
+  #infobox p { margin:0 0 9px; }
+  #infobox a { color:#1c7ed6; }
+  #infobox .x { position:absolute; top:6px; right:9px; border:0; background:none; font-size:17px; cursor:pointer; color:#667; }
   @media (max-width:800px){ header{width:calc(100% - 32px);} .row3{grid-template-columns:1fr;} }
 </style>
 </head>
 <body class="wide">
 <div id="globe"></div>
-<div id="ver">Website version 1, published 12/3/2026</div>
+<div id="ver"><span>Website version 1, published 12/3/2026</span><button id="info" title="About" aria-label="About this website">i</button></div>
+<div id="infobox" role="dialog" aria-label="About">
+  <button class="x" aria-label="Close">&times;</button>
+  <h3>About</h3>
+  <p>Created by: Victoria Keane, PhD Student, Civil and Environmental Engineering, Duke University<br>
+     <a href="mailto:victoria.keane@duke.edu">victoria.keane@duke.edu</a><br>
+     Advisor: Manolis Veveakis</p>
+  <p>Website version 1, published 12/3/2026</p>
+  <h3>Literature</h3>
+  <p>Physics model: Thermo-poro-mechanics of chemically active creeping faults, JGR Solid Earth (2014):
+     <a href="https://doi.org/10.1002/2013JB010070" target="_blank" rel="noopener">Part 1</a> (Alevizos et al.),
+     <a href="https://doi.org/10.1002/2013JB010071" target="_blank" rel="noopener">Part 2</a> (Veveakis et al.),
+     <a href="https://doi.org/10.1002/2014JB011004" target="_blank" rel="noopener">Part 3</a> (Poulet et al.)</p>
+  <p>Full method preprint: coming soon</p>
+</div>
 <header id="hdr">
   <button id="fold" aria-label="Collapse the station list" title="Collapse / expand">▴</button>
   <h1>Slow Slip Atlas</h1>
@@ -334,6 +358,11 @@ document.getElementById('help').onclick = tourOpen;
 let seen = false; try { seen = localStorage.getItem('sseTourSeen') === '1'; } catch (e) {}
 if (!seen) setTimeout(tourOpen, 900);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') panel.classList.remove('open'); });
+(() => { const b = document.getElementById('infobox');
+  document.getElementById('info').onclick = e => { e.stopPropagation(); b.classList.toggle('open'); };
+  b.querySelector('.x').onclick = () => b.classList.remove('open');
+  document.addEventListener('click', e => { if (b.classList.contains('open') && !b.contains(e.target)) b.classList.remove('open'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') b.classList.remove('open'); }); })();
 </script>
 </body>
 </html>
