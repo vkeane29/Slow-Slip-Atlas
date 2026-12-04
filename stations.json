@@ -1494,5 +1494,185 @@
 "nz_south_TAKPE_T2014.12",
 "nz_south_TAKPE_T2022.75"
 ]
+},
+{
+"id": "tokai_I050E",
+"region": "tokai",
+"region_name": "Tokai, Japan",
+"depth_class": "deep",
+"depth": "~25-40 km (long-term SSE)",
+"station": "I050E",
+"record": "",
+"lat": 34.8353,
+"lon": 137.6723,
+"r2": 0.71,
+"n_trans": 27,
+"years": "1994.3-2026.8",
+"fit": "img/fit/tokai_I050E.png",
+"phase": "data/phase/tokai_I050E.json",
+"rolling": [
+"tokai_I050E_T2024.92",
+"tokai_I050E_T2026.53"
+]
+},
+{
+"id": "tokai_I089E",
+"region": "tokai",
+"region_name": "Tokai, Japan",
+"depth_class": "deep",
+"depth": "~25-40 km (long-term SSE)",
+"station": "I089E",
+"record": "",
+"lat": 34.8439,
+"lon": 137.9321,
+"r2": 0.61,
+"n_trans": 23,
+"years": "1994.3-2026.8",
+"fit": "img/fit/tokai_I089E.png",
+"phase": "data/phase/tokai_I089E.json",
+"rolling": [
+"tokai_I089E_T2025.33",
+"tokai_I089E_T2026.66"
+]
+},
+{
+"id": "tokai_I093E",
+"region": "tokai",
+"region_name": "Tokai, Japan",
+"depth_class": "deep",
+"depth": "~25-40 km (long-term SSE)",
+"station": "I093E",
+"record": "",
+"lat": 34.7153,
+"lon": 138.0535,
+"r2": 0.59,
+"n_trans": 20,
+"years": "1994.4-2026.8",
+"fit": "img/fit/tokai_I093E.png",
+"phase": "data/phase/tokai_I093E.json",
+"rolling": [
+"tokai_I093E_T2015.03",
+"tokai_I093E_T2025.07"
+]
+},
+{
+"id": "tokai_I097E",
+"region": "tokai",
+"region_name": "Tokai, Japan",
+"depth_class": "deep",
+"depth": "~25-40 km (long-term SSE)",
+"station": "I097E",
+"record": "",
+"lat": 34.7928,
+"lon": 137.7918,
+"r2": 0.6,
+"n_trans": 16,
+"years": "1994.3-2026.8",
+"fit": "img/fit/tokai_I097E.png",
+"phase": "data/phase/tokai_I097E.json",
+"rolling": [
+"tokai_I097E_T2025.01",
+"tokai_I097E_T2026.07"
+]
+},
+{
+"id": "tokai_I098E",
+"region": "tokai",
+"region_name": "Tokai, Japan",
+"depth_class": "deep",
+"depth": "~25-40 km (long-term SSE)",
+"station": "I098E",
+"record": "",
+"lat": 34.6719,
+"lon": 137.8234,
+"r2": 0.68,
+"n_trans": 18,
+"years": "1994.4-2026.8",
+"fit": "img/fit/tokai_I098E.png",
+"phase": "data/phase/tokai_I098E.json",
+"rolling": [
+"tokai_I098E_T2024.91",
+"tokai_I098E_T2026.72"
+]
+},
+{
+"id": "peru_south_AREQW",
+"region": "peru_south",
+"region_name": "Southern Peru / Arica",
+"depth_class": "unclassified",
+"depth": "not yet classified",
+"station": "AREQW",
+"record": "",
+"lat": -16.4657,
+"lon": -71.4932,
+"r2": 0.87,
+"n_trans": 8,
+"years": "2002.1-2026.9",
+"fit": "img/fit/peru_south_AREQW.png",
+"phase": "data/phase/peru_south_AREQW.json",
+"rolling": [
+"peru_south_AREQW_T2024.44",
+"peru_south_AREQW_T2026.58"
+]
+},
+{
+"id": "peru_south_CHYTW",
+"region": "peru_south",
+"region_name": "Southern Peru / Arica",
+"depth_class": "unclassified",
+"depth": "not yet classified",
+"station": "CHYTW",
+"record": "",
+"lat": -18.3708,
+"lon": -70.3421,
+"r2": 0.71,
+"n_trans": 9,
+"years": "2014.3-2026.8",
+"fit": "img/fit/peru_south_CHYTW.png",
+"phase": "data/phase/peru_south_CHYTW.json",
+"rolling": [
+"peru_south_CHYTW_T2024.15",
+"peru_south_CHYTW_T2025.07"
+]
+},
+{
+"id": "sumatra_KTETW",
+"region": "sumatra",
+"region_name": "Mentawai, Sumatra",
+"depth_class": "unclassified",
+"depth": "not yet classified",
+"station": "KTETW",
+"record": "",
+"lat": -2.3625,
+"lon": 99.8407,
+"r2": 0.5,
+"n_trans": 8,
+"years": "2008.1-2023.2",
+"fit": "img/fit/sumatra_KTETW.png",
+"phase": "data/phase/sumatra_KTETW.json",
+"rolling": [
+"sumatra_KTETW_T2019.51",
+"sumatra_KTETW_T2022.69"
+]
+},
+{
+"id": "sumatra_SLBUW",
+"region": "sumatra",
+"region_name": "Mentawai, Sumatra",
+"depth_class": "unclassified",
+"depth": "not yet classified",
+"station": "SLBUW",
+"record": "",
+"lat": -2.7664,
+"lon": 100.0097,
+"r2": 0.5,
+"n_trans": 6,
+"years": "2004.6-2023.2",
+"fit": "img/fit/sumatra_SLBUW.png",
+"phase": "data/phase/sumatra_SLBUW.json",
+"rolling": [
+"sumatra_SLBUW_T2018.78",
+"sumatra_SLBUW_T2019.95"
+]
 }
 ]

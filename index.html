@@ -6,7 +6,7 @@
 <title>Slow Slip Atlas</title>
 <style>
   :root { --bg:#0b0f17; --panel:#ffffff; --ink:#1b1f27; --muted:#5d6675; --line:#e3e6eb;
-          --shallow:#e8590c; --deep:#1c7ed6; --shallow-weak:#f5a876; --deep-weak:#7db6ea; --sel:#ffd43b; }
+          --shallow:#e8590c; --deep:#1c7ed6; --shallow-weak:#f5a876; --deep-weak:#7db6ea; --uncl:#a3acb8; --sel:#ffd43b; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
   #globe { position:fixed; inset:0; }
@@ -123,6 +123,7 @@
     <span><span class="tri" style="border-bottom:10px solid var(--deep)"></span>deep slow slip</span>
     <span><span class="tri" style="border-bottom:10px solid var(--shallow-weak)"></span>shallow, weaker example</span>
     <span><span class="tri" style="border-bottom:10px solid var(--deep-weak)"></span>deep, weaker example</span>
+    <span><span class="tri" style="border-bottom:10px solid var(--uncl)"></span>depth not yet classified</span>
   </div>
   <div class="regions" id="regions"></div>
 </header>
@@ -142,14 +143,14 @@
 <script src="https://unpkg.com/globe.gl@2.33.1/dist/globe.gl.min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <script>
-const COL = { shallow:'#e8590c', deep:'#1c7ed6', 'shallow-weak':'#f5a876', 'deep-weak':'#7db6ea' };
-const CLS = { shallow:'shallow', deep:'deep', 'shallow-weak':'shallow (weaker)', 'deep-weak':'deep (weaker)' };
+const COL = { shallow:'#e8590c', deep:'#1c7ed6', 'shallow-weak':'#f5a876', 'deep-weak':'#7db6ea', unclassified:'#a3acb8' };
+const CLS = { shallow:'shallow', deep:'deep', 'shallow-weak':'shallow (weaker)', 'deep-weak':'deep (weaker)', unclassified:'not yet classified' };
 const TRENCH = { nz:'Hikurangi Trough', nz_south:'Hikurangi Trough', boso:'Sagami Trough', bungo:'Nankai Trough', cascadia:'Cascadia Subduction Zone',
   cook_inlet:'Alaska-Aleutian Trench', shumagin:'Alaska-Aleutian Trench', guerrero:'Middle America Trench', oaxaca:'Middle America Trench',
-  nicoya:'Middle America Trench', ecuador:'Colombia-Ecuador Trench', yaeyama:'Ryukyu Trench' };
+  nicoya:'Middle America Trench', ecuador:'Colombia-Ecuador Trench', yaeyama:'Ryukyu Trench', tokai:'Nankai Trough', peru_south:'Peru-Chile Trench', sumatra:'Sunda Trench' };
 const TRENCH_LABELS = [ { t:'Hikurangi Trough', lat:-40.6, lng:178.9 }, { t:'Sagami Trough', lat:34.3, lng:140.7 }, { t:'Nankai Trough', lat:32.2, lng:134.2 },
   { t:'Cascadia Subduction Zone', lat:45.5, lng:-126.3 }, { t:'Alaska-Aleutian Trench', lat:54.6, lng:-153.5 },
-  { t:'Middle America Trench', lat:14.6, lng:-99.0 }, { t:'Middle America Trench', lat:8.9, lng:-87.0 }, { t:'Colombia-Ecuador Trench', lat:-0.4, lng:-81.6 }, { t:'Ryukyu Trench', lat:23.2, lng:125.0 } ];
+  { t:'Middle America Trench', lat:14.6, lng:-99.0 }, { t:'Middle America Trench', lat:8.9, lng:-87.0 }, { t:'Colombia-Ecuador Trench', lat:-0.4, lng:-81.6 }, { t:'Ryukyu Trench', lat:23.2, lng:125.0 }, { t:'Peru-Chile Trench', lat:-17.8, lng:-73.2 }, { t:'Sunda Trench', lat:-3.6, lng:98.6 } ];
 const CAP = {
   fit: 'Top: detrended GPS displacement (gray) and the two-mode physics model, refitted in each segment (blue). Red dashed: transitions picked from the GPS alone. Bottom: weight φ of the deeper (black) mode (yellow).',
   phase: 'Delay embedding (3 dimensions, lag at the first minimum of the average mutual information), rotated by PCA. Drag to rotate, scroll to zoom. The starting view is PC2 vs PC3. Uses the whole record. Color indicates time evolution from purple to yellow.',
