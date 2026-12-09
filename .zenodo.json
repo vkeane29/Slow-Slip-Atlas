@@ -1,0 +1,14 @@
+{
+  "title": "Slow Slip Atlas",
+  "upload_type": "dataset",
+  "description": "Interactive atlas of slow slip at subduction zones: two-mode thermo-poro-mechanical fits of GNSS displacement, phase spaces and rolling forecasts for every station, with transitions picked from the GNSS alone. Website: https://vkeane29.github.io/Slow-Slip-Atlas/. Code: https://github.com/vkeane29/slow-slip-physics-filter.",
+  "creators": [
+    {"name": "Keane, Victoria", "affiliation": "Duke University"},
+    {"name": "Poulet, Thomas", "affiliation": "CSIRO"},
+    {"name": "Veveakis, Manolis", "affiliation": "Duke University"}
+  ],
+  "license": "cc-by-4.0",
+  "keywords": ["slow slip", "GNSS", "subduction zones", "phase space", "forecasting"],
+  "grants": [{"id": "10.13039/100000001::2042325"}, {"id": "10.13039/100000001::2332069"}],
+  "related_identifiers": [{"identifier": "https://github.com/vkeane29/slow-slip-physics-filter", "relation": "isSupplementedBy", "resource_type": "software"}]
+}

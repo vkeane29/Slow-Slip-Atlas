@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this website or its figures, please cite it as below."
+title: "Slow Slip Atlas"
+type: dataset
+authors:
+  - family-names: Keane
+    given-names: Victoria
+    affiliation: "Department of Civil and Environmental Engineering, Duke University"
+  - family-names: Poulet
+    given-names: Thomas
+    affiliation: "Earth Process Models, CSIRO"
+  - family-names: Veveakis
+    given-names: Manolis
+    affiliation: "Department of Civil and Environmental Engineering, Duke University"
+version: "1.0"
+license: CC-BY-4.0
+url: "https://vkeane29.github.io/Slow-Slip-Atlas/"
+repository-code: "https://github.com/vkeane29/Slow-Slip-Atlas"
+keywords:
+  - slow slip
+  - GNSS
+  - subduction zones
+  - phase space
+  - forecasting
