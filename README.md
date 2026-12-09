@@ -9,3 +9,4 @@ Orange = shallow slow slip, blue = deep slow slip; lighter shades = weaker examp
 Figures are preliminary and come from an unpublished study.
 
 Site: https://vkeane29.github.io/Slow-Slip-Atlas/
+Code: https://github.com/vkeane29/slow-slip-physics-filter
