@@ -13,6 +13,7 @@ authors:
     given-names: Manolis
     affiliation: "Department of Civil and Environmental Engineering, Duke University"
 version: "1.0"
+doi: 10.5281/zenodo.25021611
 license: CC-BY-4.0
 url: "https://vkeane29.github.io/Slow-Slip-Atlas/"
 repository-code: "https://github.com/vkeane29/Slow-Slip-Atlas"
