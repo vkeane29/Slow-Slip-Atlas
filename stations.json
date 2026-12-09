@@ -1396,26 +1396,6 @@
 ]
 },
 {
-"id": "yaeyama_J751N",
-"region": "yaeyama",
-"region_name": "Yaeyama, Japan",
-"depth_class": "deep-weak",
-"depth": "~20-40 km",
-"station": "J751N",
-"record": "",
-"lat": 24.0615,
-"lon": 123.7958,
-"r2": 0.72,
-"n_trans": 53,
-"years": "1997.2-2026.8",
-"fit": "img/fit/yaeyama_J751N.png",
-"phase": "data/phase/yaeyama_J751N.json",
-"rolling": [
-"yaeyama_J751N_T2025.97",
-"yaeyama_J751N_T2026.52"
-]
-},
-{
 "id": "yaeyama_J751S",
 "region": "yaeyama",
 "region_name": "Yaeyama, Japan",
