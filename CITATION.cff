@@ -5,6 +5,7 @@ type: dataset
 authors:
   - family-names: Keane
     given-names: Victoria
+    orcid: "https://orcid.org/0009-0002-9389-1748"
     affiliation: "Department of Civil and Environmental Engineering, Duke University"
   - family-names: Poulet
     given-names: Thomas
