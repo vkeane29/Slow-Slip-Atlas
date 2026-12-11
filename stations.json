@@ -999,25 +999,6 @@
 ]
 },
 {
-"id": "guerrero_ZIHUS",
-"region": "guerrero",
-"region_name": "Guerrero, Mexico",
-"depth_class": "deep",
-"depth": "20-45 km",
-"station": "ZIHUS",
-"record": "",
-"lat": 17.6069,
-"lon": -101.465,
-"r2": 0.75,
-"n_trans": 2,
-"years": "2001.4-2015.9",
-"fit": "img/fit/guerrero_ZIHUS.png",
-"phase": "data/phase/guerrero_ZIHUS.json",
-"rolling": [
-"guerrero_ZIHUS_T2014.11"
-]
-},
-{
 "id": "oaxaca_OAX2S",
 "region": "oaxaca",
 "region_name": "Oaxaca, Mexico",
